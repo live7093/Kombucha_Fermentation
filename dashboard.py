@@ -3,8 +3,9 @@ import subprocess
 from datetime import datetime
 import streamlit as st
 import time
-#from Pi5Neo import Pi5Neo
-
+# --- LED Imports (using functional libraries) ---
+import board
+import neopixel
 
 # --- Project Configuration ---
 # NOTE: This path MUST be correct for your Pi user
@@ -13,27 +14,22 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 CAMERA_EXE = "rpicam-still" 
 
 # --- LED Configuration ---
-LED_COUNT = 70       # <<< IMPORTANT: Update this to the actual number of LEDs in your strip
-# NOTE: LED_PIN must be BCM GPIO number, 18 is GPIO.BCM 18, which is Pin 12
-LED_PIN = 10         # GPIO 10!!!!
-LED_FREQ_HZ = 800000 # LED signal frequency in hertz (800kHz)
-LED_DMA = 10         # DMA channel to use (try 10)
-LED_BRIGHTNESS = 127 # Set to 0 for darkest and 255 for brightest (max is 255) 
-LED_INVERT = False   # True to invert the signal (when using NPN transistor level shift)
-LED_CHANNEL = 0      # set to '1' for GPIOs 13, 19, 41, 45 or 53. 0 for 18 (PWM0)
+LED_COUNT = 70       # Your actual number of LEDs
+LED_PIN = board.D18  # GPIO 18, Pin 12 on the RPi header (PWM method)
+LED_BRIGHTNESS = 0.5  # Brightness from 0.0 to 1.0
 
-# Initialize Pi5Neo strip globally
+# Initialize NeoPixel strip globally (Must be done at the script's top level)
 try:
-    # Initialize Pi5Neo strip (using BCM 10 by default)
-    pixels = Pi5Neo(LED_COUNT, pin=LED_PIN, brightness=int(LED_BRIGHTNESS * 255))
-    st.session_state['led_status'] = "LEDs initialized with Pi5Neo (SPI)."
+    pixels = neopixel.NeoPixel(
+        LED_PIN, LED_COUNT, brightness=LED_BRIGHTNESS, auto_write=False
+    )
+    # This status message will be overwritten if the Streamlit status is updated later
+    st.session_state['led_status'] = "LEDs initialized and ready."
 except Exception as e:
-    st.session_state['led_status'] = f"LED ERROR: {e}. Check wiring, SPI enablement, and run with Gunicorn/sudo."
+    # If this fails, it's a hardware/config error, but it should now be fixed!
+    st.session_state['led_status'] = f"LED CRITICAL FAILURE: {e}"
     pixels = None
 
-# Ensure the data directory exists
-if not os.path.exists(DATA_DIR):
-    os.makedirs(DATA_DIR)
 
 # --- Camera Function (Modified for Streamlit) ---
 def capture_image(camera_index):
@@ -55,30 +51,31 @@ def capture_image(camera_index):
 
 # --- LED Control Function ---
 def control_leds(action):
+    # If the hardware failed to initialize, prevent crashes
     if pixels is None:
-        st.session_state['status'] = st.session_state['led_status']
+        st.session_state['status'] = st.session_state.get('led_status', "System Error: LEDs not initialized.")
         return
 
-    # Pi5Neo uses fill((R, G, B)) and show() like neopixel, but requires RGB in range 0-255
-    
-    if action == 'ON':
-        # White color
-        pixels.fill((255, 255, 255)) 
+    # Helper function for setting all pixels
+    def set_color_and_show(color_tuple):
+        pixels.fill(color_tuple) 
         pixels.show()
-        st.session_state['status'] = "💡 LEDs turned ON (White) via SPI."
+
+    if action == 'ON':
+        set_color_and_show((255, 255, 255)) # White
+        st.session_state['status'] = "💡 LEDs turned ON (White)."
         
     elif action == 'OFF':
-        pixels.fill((0, 0, 0)) # Set all to black (off)
-        pixels.show()
+        set_color_and_show((0, 0, 0)) # Off
         st.session_state['status'] = "⚫ LEDs turned OFF."
         
     elif action == 'TEST':
         # Simple test: flash Red, Green, Blue
-        pixels.fill((255, 0, 0)); pixels.show(); time.sleep(0.5)
-        pixels.fill((0, 255, 0)); pixels.show(); time.sleep(0.5)
-        pixels.fill((0, 0, 255)); pixels.show(); time.sleep(0.5)
-        pixels.fill((0, 0, 0)); pixels.show()
-        st.session_state['status'] = "🌈 LED Test Pattern run via SPI."
+        set_color_and_show((255, 0, 0)); time.sleep(0.5)
+        set_color_and_show((0, 255, 0)); time.sleep(0.5)
+        set_color_and_show((0, 0, 255)); time.sleep(0.5)
+        set_color_and_show((0, 0, 0)) # Turn off at the end
+        st.session_state['status'] = "🌈 LED Test Pattern run."
         
     else:
         st.session_state['status'] = f"❓ Unknown LED action: {action}"
@@ -121,10 +118,10 @@ col3, col4, col5 = st.columns(3)
 
 with col3:
     if st.button("LEDs ON", use_container_width=True):
-        control_leds('ON')
+        control_leds('ON') # <-- Call the new function
 with col4:
     if st.button("LEDs OFF", use_container_width=True):
-        control_leds('OFF')
+        control_leds('OFF') # <-- Call the new function
 with col5:
     if st.button("Test Pattern", use_container_width=True):
-        control_leds('TEST')
+        control_leds('TEST') # <-- Call the new function
