@@ -5,7 +5,7 @@ import streamlit as st
 import time
 # --- LED Imports (using functional libraries) ---
 import board
-import neopixel_spi as neopixel
+import neopixel_spi as neospi
 
 # --- Project Configuration ---
 # NOTE: This path MUST be correct for your Pi user
@@ -18,16 +18,20 @@ LED_COUNT = 70       # Your actual number of LEDs
 LED_PIN = board.D18  # GPIO 18, Pin 12 on the RPi header (PWM method)
 LED_BRIGHTNESS = 0.5  # Brightness from 0.0 to 1.0
 
-# Initialize NeoPixel strip globally (Must be done at the script's top level)
+# Initialize the SPI bus first
+spi = board.SPI()
+
+# Initialize the NeoPixel_SPI strip
 try:
-    pixels = neopixel.NeoPixel(
-        LED_PIN, LED_COUNT, brightness=LED_BRIGHTNESS, auto_write=False
+    pixels = neospi.NeoPixel_SPI(
+        spi, 
+        LED_COUNT, 
+        brightness=LED_BRIGHTNESS, 
+        auto_write=False
     )
-    # This status message will be overwritten if the Streamlit status is updated later
-    st.session_state['led_status'] = "LEDs initialized and ready."
+    st.session_state['led_status'] = "SPI LEDs initialized and ready."
 except Exception as e:
-    # If this fails, it's a hardware/config error, but it should now be fixed!
-    st.session_state['led_status'] = f"LED CRITICAL FAILURE: {e}"
+    st.session_state['led_status'] = f"LED CRITICAL FAILURE (SPI): {e}"
     pixels = None
 
 
