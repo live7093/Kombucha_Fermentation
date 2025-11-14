@@ -3,11 +3,8 @@ import subprocess
 from datetime import datetime
 import streamlit as st
 import time
-# --- Removed 'import board' as it's typically for CircuitPython, not rpi_ws281x
-# --- The original neopixel import is replaced below
-from rpi_ws281x import PixelStrip, Color 
-# You might need 'from neopixel import *' if using an older version 
-# of the wrapper library, but PixelStrip/Color is more explicit for rpi_ws281x
+from Pi5Neo import Pi5Neo
+
 
 # --- Project Configuration ---
 # NOTE: This path MUST be correct for your Pi user
@@ -18,32 +15,21 @@ CAMERA_EXE = "rpicam-still"
 # --- LED Configuration ---
 LED_COUNT = 70       # <<< IMPORTANT: Update this to the actual number of LEDs in your strip
 # NOTE: LED_PIN must be BCM GPIO number, 18 is GPIO.BCM 18, which is Pin 12
-LED_PIN = 18         # GPIO 18, Pin 12 on the RPi header (Uses PWM0) 
+LED_PIN = 10         # GPIO 10!!!!
 LED_FREQ_HZ = 800000 # LED signal frequency in hertz (800kHz)
 LED_DMA = 10         # DMA channel to use (try 10)
 LED_BRIGHTNESS = 127 # Set to 0 for darkest and 255 for brightest (max is 255) 
 LED_INVERT = False   # True to invert the signal (when using NPN transistor level shift)
 LED_CHANNEL = 0      # set to '1' for GPIOs 13, 19, 41, 45 or 53. 0 for 18 (PWM0)
 
-# Initialize LED strip globally
+# Initialize Pi5Neo strip globally
 try:
-    # Initialize the strip object
-    pixels = PixelStrip(
-        LED_COUNT, 
-        LED_PIN, 
-        LED_FREQ_HZ, 
-        LED_DMA, 
-        LED_INVERT, 
-        LED_BRIGHTNESS, 
-        LED_CHANNEL
-    )
-    # Intialize the library (must be called once before other functions)
-    pixels.begin() 
-    st.session_state['led_status'] = "LEDs initialized with rpi_ws281x."
+    # Initialize Pi5Neo strip (using BCM 10 by default)
+    pixels = Pi5Neo(LED_COUNT, pin=LED_PIN, brightness=int(LED_BRIGHTNESS * 255))
+    st.session_state['led_status'] = "LEDs initialized with Pi5Neo (SPI)."
 except Exception as e:
-    # Changed RuntimeError to a general Exception for broader error catching
-    st.session_state['led_status'] = f"LED ERROR: {e}. Check wiring, configuration, and run with Gunicorn/sudo."
-    pixels = None 
+    st.session_state['led_status'] = f"LED ERROR: {e}. Check wiring, SPI enablement, and run with Gunicorn/sudo."
+    pixels = None
 
 # Ensure the data directory exists
 if not os.path.exists(DATA_DIR):
@@ -73,29 +59,26 @@ def control_leds(action):
         st.session_state['status'] = st.session_state['led_status']
         return
 
-    # Helper function to set all pixels to a single color using rpi_ws281x methods
-    def set_all_pixels(color_tuple):
-        r, g, b = color_tuple
-        color_val = Color(r, g, b)
-        for i in range(pixels.numPixels()):
-            pixels.setPixelColor(i, color_val)
-        pixels.show()
-
+    # Pi5Neo uses fill((R, G, B)) and show() like neopixel, but requires RGB in range 0-255
+    
     if action == 'ON':
-        set_all_pixels((255, 255, 255)) # Set all to white
-        st.session_state['status'] = "💡 LEDs turned ON (White)."
+        # White color
+        pixels.fill((255, 255, 255)) 
+        pixels.show()
+        st.session_state['status'] = "💡 LEDs turned ON (White) via SPI."
         
     elif action == 'OFF':
-        set_all_pixels((0, 0, 0)) # Set all to black (off)
+        pixels.fill((0, 0, 0)) # Set all to black (off)
+        pixels.show()
         st.session_state['status'] = "⚫ LEDs turned OFF."
         
     elif action == 'TEST':
         # Simple test: flash Red, Green, Blue
-        set_all_pixels((255, 0, 0)); time.sleep(0.5)
-        set_all_pixels((0, 255, 0)); time.sleep(0.5)
-        set_all_pixels((0, 0, 255)); time.sleep(0.5)
-        set_all_pixels((0, 0, 0))
-        st.session_state['status'] = "🌈 LED Test Pattern run."
+        pixels.fill((255, 0, 0)); pixels.show(); time.sleep(0.5)
+        pixels.fill((0, 255, 0)); pixels.show(); time.sleep(0.5)
+        pixels.fill((0, 0, 255)); pixels.show(); time.sleep(0.5)
+        pixels.fill((0, 0, 0)); pixels.show()
+        st.session_state['status'] = "🌈 LED Test Pattern run via SPI."
         
     else:
         st.session_state['status'] = f"❓ Unknown LED action: {action}"
