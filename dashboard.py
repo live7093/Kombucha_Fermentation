@@ -37,7 +37,7 @@ except Exception as e:
 
 # --- Camera Function (Modified for Streamlit) ---
 def capture_image(camera_index):
-    """Executes the rpicam-still command with Macro autofocus for Camera 1."""
+    """Executes the rpicam-still command with basic autofocus trigger."""
     # NOTE: Assuming CAMERA_EXE and DATA_DIR are defined globally in dashboard.py
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_name = f"cam{camera_index}_{timestamp}.jpg"
@@ -51,21 +51,18 @@ def capture_image(camera_index):
         "--timeout", "1000"
     ]
 
-    # --- Apply Macro Focus ONLY to Camera 1 ---
-    if camera_index == 1:
-        # Use Continuous AF mode and set the AF range to Macro (closest focus)
-        command.extend(["--af-mode", "Continuous", "--af-range", "Macro"]) 
-        
-    # For Camera 0, the base command list is executed without special focus flags.
+    # --- Apply BASIC Autofocus Trigger to BOTH Cameras (Most reliable way) ---
+    # The '--autofocus' flag is the simplest way to trigger a focus cycle 
+    # and should be supported even if advanced modes are not.
+    command.append("--autofocus") 
 
     try:
         subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
-        st.session_state['status'] = f"✅ Success! Captured: {file_name} from Camera {camera_index} (Focus applied)"
+        st.session_state['status'] = f"✅ Success! Captured: {file_name} from Camera {camera_index} (Focus triggered)"
     except subprocess.CalledProcessError as e:
         st.session_state['status'] = f"❌ ERROR capturing cam{camera_index}. Output: {e.stderr.decode()}"
     except FileNotFoundError:
         st.session_state['status'] = f"❌ CRITICAL ERROR: Camera executable '{CAMERA_EXE}' not found."
-
 
 # --- LED Control Function ---
 def control_leds(action):
