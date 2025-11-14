@@ -35,9 +35,9 @@ except Exception as e:
     pixels = None
 
 
-# --- Camera Function (Modified for Streamlit) ---
+# --- Camera Function (Modified for Streamlit and Explicit Focus) ---
 def capture_image(camera_index):
-    """Executes the rpicam-still command with basic autofocus trigger."""
+    """Executes the rpicam-still command with explicit autofocus trigger."""
     # NOTE: Assuming CAMERA_EXE and DATA_DIR are defined globally in dashboard.py
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_name = f"cam{camera_index}_{timestamp}.jpg"
@@ -51,10 +51,9 @@ def capture_image(camera_index):
         "--timeout", "1000"
     ]
 
-    # --- Apply BASIC Autofocus Trigger to BOTH Cameras (Most reliable way) ---
-    # The '--autofocus' flag is the simplest way to trigger a focus cycle 
-    # and should be supported even if advanced modes are not.
-    command.append("--autofocus") 
+    # --- Apply Explicit Autofocus Trigger to BOTH Cameras ---
+    # Use the specific flag to run the autofocus cycle before image capture.
+    command.append("--autofocus-on-capture") 
 
     try:
         subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
@@ -63,7 +62,6 @@ def capture_image(camera_index):
         st.session_state['status'] = f"❌ ERROR capturing cam{camera_index}. Output: {e.stderr.decode()}"
     except FileNotFoundError:
         st.session_state['status'] = f"❌ CRITICAL ERROR: Camera executable '{CAMERA_EXE}' not found."
-
 # --- LED Control Function ---
 def control_leds(action):
     # If the hardware failed to initialize, prevent crashes
