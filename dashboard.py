@@ -3,7 +3,7 @@ import subprocess
 from datetime import datetime
 import streamlit as st
 import time
-from Pi5Neo import Pi5Neo
+#from Pi5Neo import Pi5Neo
 
 
 # --- Project Configuration ---
