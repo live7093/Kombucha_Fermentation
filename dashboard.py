@@ -5,7 +5,7 @@ import streamlit as st
 import time
 # --- LED Imports (using functional libraries) ---
 import board
-import neopixel
+import neopixel_spi as neopixel
 
 # --- Project Configuration ---
 # NOTE: This path MUST be correct for your Pi user
