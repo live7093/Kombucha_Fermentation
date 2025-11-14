@@ -13,7 +13,7 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 CAMERA_EXE = "rpicam-still" 
 
 # --- LED Configuration ---
-LED_COUNT = 30       # <<< IMPORTANT: Update this to the actual number of LEDs in your strip
+LED_COUNT = 70       # <<< IMPORTANT: Update this to the actual number of LEDs in your strip
 LED_PIN = board.D18  # GPIO 18, Pin 12 on the RPi header
 LED_BRIGHTNESS = 0.5 
 
