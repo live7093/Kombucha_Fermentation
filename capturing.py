@@ -38,28 +38,31 @@ except Exception as e:
 
 # --- Camera Control Function ---
 def capture_image(camera_index):
-    """Executes the rpicam-still command with explicit resolution and focus."""
+    """Executes the rpicam-still command with explicit resolution and default focus."""
     timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
     file_name = f"cam{camera_index}_{timestamp}.jpg"
     full_path = os.path.join(DATA_DIR, file_name)
     
-    # Base command list with resolution and focus configuration
+    # Base command list with resolution, AF removed for "stock" behavior
     command = [
         CAMERA_EXE, 
         "--camera", str(camera_index), 
         "-o", full_path, 
         "--timeout", "1000",
-        "-w", "1920", "-h", "1080", # Full HD Resolution
-        "--autofocus-window", "450,450,100,100" # Center Focus
+        "--width", "1920", "--height", "1080", # Full HD Resolution
+        # AF settings removed: Camera will use its default focus setting (fixed or auto)
     ]
 
+    # Log the full command for debugging purposes
+    full_command_str = " ".join(command)
+    
     try:
         subprocess.run(command, check=True, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
         return f"✅ Success: {file_name} captured."
     except subprocess.CalledProcessError as e:
-        return f"❌ ERROR: cam{camera_index} failed. Output: {e.stderr.decode()}"
+        return f"❌ ERROR: cam{camera_index} failed. Command: {full_command_str}. Output: {e.stderr.decode()}"
     except FileNotFoundError:
-        return f"❌ CRITICAL ERROR: Camera executable '{CAMERA_EXE}' not found."
+        return f"❌ CRITICAL ERROR: Camera executable '{CAMERA_EXE}' not found. Command: {full_command_str}"
 
 # --- LED Control Function ---
 def control_leds(action):
