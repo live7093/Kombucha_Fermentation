@@ -14,8 +14,8 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 CAMERA_EXE = "rpicam-still" 
 
 # --- LED Configuration ---
-LED_COUNT = 70       
-LED_BRIGHTNESS = 0.5  
+LED_COUNT = 72       
+LED_BRIGHTNESS = 1  
 
 # Global variables for hardware status and objects
 pixels = None
