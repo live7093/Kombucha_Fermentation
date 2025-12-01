@@ -15,7 +15,7 @@ CAMERA_EXE = "rpicam-still"
 
 # --- LED Configuration ---
 LED_COUNT = 72       
-LED_BRIGHTNESS = 1  
+LED_BRIGHTNESS = 0.5 
 
 # Global variables for hardware status and objects
 pixels = None
