@@ -2,7 +2,7 @@ import os
 import subprocess
 from datetime import datetime
 import time
-import threading
+# threading wird hier nicht mehr benötigt
 
 # --- LED Imports (using functional libraries) ---
 import board
@@ -14,8 +14,8 @@ DATA_DIR = os.path.join(PROJECT_DIR, "data")
 CAMERA_EXE = "rpicam-still" 
 
 # --- LED Configuration ---
-LED_COUNT = 50  
-LED_BRIGHTNESS = 0.5 
+LED_COUNT = 50       # WICHTIG: Die Anzahl der angeschlossenen LEDs (bitte bei Bedarf anpassen)
+LED_BRIGHTNESS = 0.5  
 
 # Global variables for hardware status and objects
 pixels = None
@@ -43,17 +43,15 @@ def capture_image(camera_index):
     file_name = f"cam{camera_index}_{timestamp}.jpg"
     full_path = os.path.join(DATA_DIR, file_name)
     
-    # Base command list with resolution, AF removed for "stock" behavior
+    # Base command list with resolution (lange Flags für Stabilität)
     command = [
         CAMERA_EXE, 
         "--camera", str(camera_index), 
         "-o", full_path, 
         "--timeout", "1000",
         "--width", "1920", "--height", "1080", # Full HD Resolution
-        # AF settings removed: Camera will use its default focus setting (fixed or auto)
     ]
 
-    # Log the full command for debugging purposes
     full_command_str = " ".join(command)
     
     try:
@@ -83,51 +81,31 @@ def control_leds(action):
     
     return f"❓ Unknown LED action: {action}"
 
-# --- Automatic Capture Loop ---
-
-def automatic_capture_loop(interval_minutes, running_flag, log_list):
-    """
-    Background thread function to handle timed captures.
+# --- Shared Single Capture Cycle ---
+def run_capture_cycle():
+    """Führt einen einzelnen Aufnahmezyklus (EIN, Aufnahme, AUS) aus."""
+    log_messages = []
     
-    Args:
-        interval_minutes (int): Time between cycles in minutes.
-        running_flag (list): A mutable list containing a single boolean [True/False] 
-                             to signal the loop to continue or stop.
-        log_list (list): The shared list used to append log messages.
-    """
-    interval_seconds = interval_minutes * 60
-    
-    while running_flag[0]: # Check the shared flag
-        log_message = f"--- Starting Capture Cycle ({datetime.now().strftime('%H:%M:%S')}) ---"
-        log_list.append(log_message)
-        
-        # 1. Turn LEDs ON
-        log_led_on = control_leds('ON')
-        log_list.append(log_led_on)
-        time.sleep(1) # Give LEDs a moment to stabilize
+    # 1. Turn LEDs ON
+    log_led_on = control_leds('ON')
+    log_messages.append(log_led_on)
+    time.sleep(1) 
 
-        # 2. Capture Cam 0
-        log_cam0 = capture_image(0)
-        log_list.append(log_cam0)
+    # 2. Capture Cam 0
+    log_cam0 = capture_image(0)
+    log_messages.append(log_cam0)
 
-        # 3. Wait (for resource release/system stability) and Capture Cam 1
-        time.sleep(25) 
-        log_cam1 = capture_image(1)
-        log_list.append(log_cam1)
+    # 3. Wait and Capture Cam 1
+    time.sleep(25) 
+    log_cam1 = capture_image(1)
+    log_messages.append(log_cam1)
 
-        # 4. Turn LEDs OFF
-        log_led_off = control_leds('OFF')
-        log_list.append(log_led_off)
+    # 4. Turn LEDs OFF
+    log_led_off = control_leds('OFF')
+    log_messages.append(log_led_off)
 
-        # Update status and wait for the next interval
-        log_next = f"Cycle Complete. Next capture in {interval_minutes} minutes."
-        log_list.append(log_next)
-        
-        # --- Sleep for the configured interval, checking the flag periodically ---
-        sleep_time = 0
-        while sleep_time < interval_seconds and running_flag[0]:
-            time.sleep(1)
-            sleep_time += 1
-            
-    # Final cleanup when the loop exits
-    control_leds('OFF')
+    return "\n".join(log_messages)
+
+if __name__ == '__main__':
+    # When run directly, this script executes a single capture cycle
+    print(run_capture_cycle())

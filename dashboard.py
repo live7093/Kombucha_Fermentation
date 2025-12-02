@@ -3,7 +3,7 @@ import threading
 import time
 
 # Import functions and configurations from the worker script
-from capturing import (
+from logic import (
     automatic_capture_loop, 
     control_leds, 
     capture_image, # <-- ADDED for manual control
