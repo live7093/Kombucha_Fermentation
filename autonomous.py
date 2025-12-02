@@ -4,8 +4,8 @@ import os
 from logic import run_capture_cycle, control_leds, LED_INIT_STATUS
 
 # --- Konfiguration für autonomen Betrieb ---
-# Wenn Cron verwendet wird, ist dies nur ein Hinweis auf das Intervall (2 Minuten)
-CAPTURE_INTERVAL_MINUTES = 2
+# Wenn Cron verwendet wird, ist dies nur ein Hinweis auf das Intervall -> Für Protokollierungszwecke
+CAPTURE_INTERVAL_MINUTES = 60
 
 # PFAD ZUR KONTROLLE: Dieses Skript wird nur ausgeführt, wenn diese Datei existiert.
 PROJECT_DIR = "/home/schmiru/Kombucha_Fermentation"
