@@ -1,5 +1,8 @@
 # Autonomous Monitoring System for Kombucha Fermentation
 
+This repository documents a Bachelor's project at ZHAW focused on creating and evaluating a autonomous picture capturing system for kombucha. 
+For setting up the physical and electronic setup
+
 ## Project Structure
 The software is divided into three key Python scripts. f
 
@@ -16,3 +19,6 @@ This is the non-interactive script designed for scheduled, hands-off execution.
 
 The dashboard provides a local web interface for testing porpuses.
 
+## 4. Instruction Manual
+
+This PDF helps with setting up the whole system in addition to the PA2 documentation.
