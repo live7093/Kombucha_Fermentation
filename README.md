@@ -1,15 +1,18 @@
 # Autonomous Monitoring System for Kombucha Fermentation
 
-## Project Overview
-Bli bla blub
+## Project Structure
+The software is divided into three key Python scripts. f
 
-## Task
-- **Task 1**: All tasks still need to be determined 
+## 1. `logic.py` (Core Hardware & Process Control)
 
-## Requirements
+This script is the source for the hardware interaction and defines the fundamental image capture sequence and logic.
+Important changes which need to be made are the addition of the number of used LEDs. 
 
+## 2. `autonomous.py` (Cron Job Scheduler)
 
-generally: https://github.com/RichardLitt/standard-readme/blob/main/spec.md?plain=1
-For good guide on what needs to be in the read.me
+This is the non-interactive script designed for scheduled, hands-off execution.
 
-also: https://github.com/nhairs/pillar 
+## 3. `dashboard.py` (Streamlit Web Interface)
+
+The dashboard provides a local web interface for testing porpuses.
+
