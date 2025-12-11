@@ -19,6 +19,6 @@ This is the non-interactive script designed for scheduled, hands-off execution.
 
 The dashboard provides a local web interface for testing porpuses.
 
-## Instruction Manual
+## 4. Instruction Manual
 
 This PDF helps with setting up the whole system in addition to the PA2 documentation.
